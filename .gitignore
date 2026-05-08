@@ -1,0 +1,7 @@
+aegis_tf/
+node_modules/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+*.npy

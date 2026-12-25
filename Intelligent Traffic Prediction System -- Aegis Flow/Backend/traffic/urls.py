@@ -10,6 +10,5 @@ urlpatterns = [
     path("admin-retrain/",      views.admin_retrain),
     path("admin-model/",        views.admin_model_info),
     path("admin-login/",        views.admin_login),
-    path("admin-create-user/",  views.admin_create_user),
     path("admin-verify/",       views.admin_verify_token),
 ]

@@ -3,7 +3,10 @@ import sys
 import os
 import pandas as pd
 
-BASE_DIR = r"C:\Users\Bae\Downloads\April Dump\Intelligent Traffic Prediction System -- Aegis Flow\Data"
+BASE_DIR = os.environ.get(
+    "DATA_DIR",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Data"),
+)
 MODEL_PATH = os.path.join(BASE_DIR, "models", "aegis_model.pkl")
 NAMES_PATH = os.path.join(BASE_DIR, "models", "feature_names.joblib")
 
@@ -43,7 +46,8 @@ def predict():
     if f"s_{source}" in input_df.columns: input_df[f"s_{source}"] = 1
 
     prediction = model.predict(input_df)
-    mapping = {0: "Low", 1: "Medium", 2: "High"}
+    # LabelEncoder sorted the classes alphabetically: high, low, medium.
+    mapping = {0: "High", 1: "Low", 2: "Medium"}
     print(f"RESULT: {mapping.get(prediction[0], prediction[0])}")
 
 if __name__ == "__main__":

@@ -1,22 +1,24 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-aegis-flow-key-unilag-2026-change-in-production"
-)
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
-DEBUG = os.environ.get("DEBUG", "True") == "True"
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("Set the SECRET_KEY environment variable.")
+    SECRET_KEY = "local-development-only"
 
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    ".railway.app",
-    ".onrender.com",
-    "*",
-]
+
+def env_list(name):
+    return [item.strip() for item in os.environ.get(name, "").split(",") if item.strip()]
+
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", *env_list("ALLOWED_HOSTS")]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -26,12 +28,11 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "corsheaders",
-    "rest_framework",
     "traffic",
 ]
 
 MIDDLEWARE = [
-    "corsheaders.middleware.CorsMiddleware",   # ← must stay FIRST
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -83,14 +84,20 @@ USE_TZ        = True
 
 STATIC_URL  = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS") or [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
 
-# ── ML paths — fully relative, works locally AND on Render/Railway ────────────
-ML_DIR   = os.environ.get("ML_DIR",   str(BASE_DIR / "Machine Learning"))
-ML_PATH  = os.environ.get("ML_PATH",  str(BASE_DIR / "Machine Learning" / "predict.py"))
-DATA_DIR = os.environ.get("DATA_DIR", str(BASE_DIR / "Data"))
-MODEL_DIR = os.environ.get("MODEL_DIR", str(BASE_DIR / "Data" / "models"))
+# The model, dataset and training scripts sit next to the Backend folder.
+PROJECT_DIR = BASE_DIR.parent
+DATA_DIR = Path(os.environ.get("DATA_DIR", PROJECT_DIR / "Data"))
+MODEL_DIR = Path(os.environ.get("MODEL_DIR", DATA_DIR / "models"))
+ML_DIR = Path(os.environ.get("ML_DIR", PROJECT_DIR / "Machine Learning"))

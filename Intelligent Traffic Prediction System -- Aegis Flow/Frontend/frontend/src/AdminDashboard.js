@@ -2,7 +2,11 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-const API = "http://127.0.0.1:8000";
+const API = process.env.REACT_APP_API_URL || "http://127.0.0.1:8000";
+
+const authHeaders = () => ({
+  Authorization: `Bearer ${localStorage.getItem("aegis_token")}`,
+});
 
 const congestionColor = (level = "") => {
   if (level.includes("High"))   return "#e74c3c";
@@ -168,7 +172,7 @@ export default function AdminDashboard() {
     const load = async () => {
       try {
         const [mRes, sRes, hRes] = await Promise.all([
-          axios.get(`${API}/admin-model/`),
+          axios.get(`${API}/admin-model/`, { headers: authHeaders() }),
           axios.get(`${API}/stats/`),
           axios.get(`${API}/history/`),
         ]);
@@ -207,7 +211,7 @@ export default function AdminDashboard() {
       const form = new FormData();
       form.append("file", uploadFile);
       const res = await axios.post(`${API}/admin-upload/`, form, {
-        headers: { "Content-Type": "multipart/form-data" },
+        headers: { ...authHeaders(), "Content-Type": "multipart/form-data" },
       });
       setUploadResult(res.data.message || "Upload successful");
       setUploadOk(true);
@@ -223,9 +227,9 @@ export default function AdminDashboard() {
     setRetrainLoading(true);
     setRetrainLog(["⏳ Starting pipeline..."]);
     try {
-      const res = await axios.post(`${API}/admin-retrain/`);
+      const res = await axios.post(`${API}/admin-retrain/`, null, { headers: authHeaders() });
       setRetrainLog([...(res.data.log || []), "✅ Pipeline complete — model updated"]);
-      const mRes = await axios.get(`${API}/admin-model/`);
+      const mRes = await axios.get(`${API}/admin-model/`, { headers: authHeaders() });
       setModelInfo(mRes.data);
     } catch (e) {
       const errLog = e.response?.data?.log || [];

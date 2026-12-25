@@ -1,7 +1,10 @@
 import pandas as pd
 import os
 
-BASE_DIR = r"C:\Users\Bae\Downloads\April Dump\Intelligent Traffic Prediction System -- Aegis Flow\Data"
+BASE_DIR = os.environ.get(
+    "DATA_DIR",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Data"),
+)
 raw_path = os.path.join(BASE_DIR, "nigeria_traffic_data.csv")
 output_path = os.path.join(BASE_DIR, "cleaned_traffic_data.csv")
 

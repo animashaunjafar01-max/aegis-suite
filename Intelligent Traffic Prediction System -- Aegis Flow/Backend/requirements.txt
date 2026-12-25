@@ -1,0 +1,10 @@
+Django==5.2.*
+django-cors-headers==4.9.*
+gunicorn==23.*
+whitenoise==6.*
+# The saved model was trained with scikit-learn 1.8.0 and NumPy 2,
+# so older versions cannot load it.
+scikit-learn==1.8.0
+numpy>=2.0,<3
+pandas>=2.2,<3
+joblib>=1.4,<2
